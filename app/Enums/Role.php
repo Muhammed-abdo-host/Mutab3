@@ -9,6 +9,4 @@ enum Role: string
     case TeamLead = 'team_lead';
     case Admin = 'admin';
     case Management = 'management';
-
-
 }
