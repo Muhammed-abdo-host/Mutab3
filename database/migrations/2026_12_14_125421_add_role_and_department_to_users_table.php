@@ -12,11 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            //
-            $table->foreignId('department_id')->nullable()->constrained()->restrictOnDelete();
-            $table->string('role')->default('employee');
-            $table->boolean('is_active')->default(true);
-        });
+        $table->string('role')->default('employee');
+        $table->boolean('is_active')->default(true);
+        $table->foreignId('department_id')
+            ->nullable()
+            ->constrained()
+            ->restrictOnDelete();
+    });
     }
 
     /**
@@ -25,9 +27,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            //
-            Schema::dropConstrainedForeignId('department_id');
-            Schema::dropColumn(['role', 'is_active']);
-        });
+        $table->dropConstrainedForeignId('department_id');
+        $table->dropColumn(['role', 'is_active']);
+    });
     }
 };
