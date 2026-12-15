@@ -13,6 +13,13 @@ class Department extends Model
         'is_active',
          'is_general'
     ];
+    protected function casts(): array
+{
+    return [
+        'is_active' => 'boolean',
+        'is_general' => 'boolean',
+    ];
+}
     public function users(): HasMany
     {
         return $this->hasMany(User::class);

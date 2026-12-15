@@ -13,6 +13,12 @@ class Category extends Model
         'is_active',
         'department_id'
     ];
+    protected function casts(): array
+{
+    return [
+        'is_active' => 'boolean',
+    ];
+}
     public function department():BelongsTo
     {
         return $this->belongsTo(Department::class);
