@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\AdminCategoryController;
+use App\Http\Controllers\AdminDepartmentController;
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\UserController;
@@ -11,10 +15,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -41,6 +42,19 @@ Route::middleware('auth')->group(function(){
     Route::post('tickets/{ticket}/comments',[TicketController::class,'store'])->name('tickets.comments.store');
     Route::post('tickets/{ticket}/attachments',[TicketController::class,'store'])->name('tickets.attachments.store');
     Route::get('/tickets/{ticket}/attachments/{attachment}',[AttachmentController::class, 'download'])->name('tickets.attachments.download');
+
+
+    Route::middleware('auth')->prefix('admin')->name('admin.')->group(function (){
+        Route::get('/users',[AdminUserController::class,'index'])->name('user.index');
+        Route::get('/users/create',[AdminUserController::class,'create'])->name('user.create');
+        Route::post('/users',[AdminUserController::class,'store'])->name('user.store');
+        Route::get('/users/{user}/edit',[AdminUserController::class,'edit'])->name('user.edit');
+        Route::patch('/users/{user}',[AdminUserController::class,'update'])->name('user.update');
+
+        Route::resource('departments', AdminDepartmentController::class)->except(['show', 'destroy'])->names('departments');
+        Route::resource('categories', AdminCategoryController::class)->except(['show', 'destroy'])->names('categories');
+
+    });
 
 
 });
