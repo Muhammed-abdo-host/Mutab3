@@ -36,6 +36,7 @@ class TicketController extends Controller
         $filters = $request->validate([
             'status' => ['nullable', new EnumRule(Status::class)],
             'priority' => ['nullable', new EnumRule(Priority::class)],
+            'search' => ['nullable', 'string', 'max:255'],
         ]);
 
         $user = $request->user();
@@ -61,8 +62,17 @@ class TicketController extends Controller
             $query->where('priority', $filters['priority']);
         }
 
+        if (! empty($filters['search'])) {
+            $search = trim($filters['search']);
+            $query->where(function (Builder $query) use ($search): void {
+                $query->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
         $tickets = $query
             ->latest()
+            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 
@@ -83,6 +93,7 @@ class TicketController extends Controller
         return view('tickets.create', [
             'categories' => $categories,
             'priorities' => Priority::cases(),
+            'selectedCategoryId' => request()->integer('category_id') ?: null,
         ]);
     }
 
@@ -97,7 +108,6 @@ class TicketController extends Controller
             $ticket = DB::transaction(function () use (
                 $request,
                 $data,
-                $category,
                 $department,
                 &$storedPaths
             ): Ticket {
@@ -122,7 +132,7 @@ class TicketController extends Controller
                 return $ticket;
             });
         } catch (Throwable $exception) {
-            Storage::disk('public')->delete($storedPaths);
+            Storage::disk('local')->delete($storedPaths);
             throw $exception;
         }
 
@@ -146,16 +156,16 @@ class TicketController extends Controller
 
         $technicians = collect();
 
-if (request()->user()->can('assign', $ticket)) {
-    $technicians = User::query()
-        ->where('is_active', true)
-        ->where('role', Role::Technician->value)
-        ->where('department_id', $ticket->department_id)
-        ->orderBy('name')
-        ->get();
-}
+        if (request()->user()->can('assign', $ticket)) {
+            $technicians = User::query()
+                ->where('is_active', true)
+                ->where('role', Role::Technician->value)
+                ->where('department_id', $ticket->department_id)
+                ->orderBy('name')
+                ->get();
+        }
 
-return view('tickets.show', compact('ticket', 'technicians'));
+        return view('tickets.show', compact('ticket', 'technicians'));
     }
 
     public function edit(Ticket $ticket)
@@ -214,7 +224,11 @@ return view('tickets.show', compact('ticket', 'technicians'));
     ): RedirectResponse {
         $targetStatus = Status::from($request->validated('status'));
 
-        $statusService->transition($ticket, $targetStatus);
+        $statusService->transition(
+            $ticket,
+            $targetStatus,
+            $request->validated('closing_note')
+        );
 
         return back()->with('success', 'تم تحديث حالة التذكرة.');
     }
