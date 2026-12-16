@@ -28,7 +28,8 @@ class UserPolicy
     public function update(User $user, User $targetUser): bool
     {
         return $user->is_active
-            && $user->role === Role::Admin;
+            && $user->role === Role::Admin
+            && $user->id !== $targetUser->id;
     }
 
     public function delete(User $user, User $targetUser): bool
