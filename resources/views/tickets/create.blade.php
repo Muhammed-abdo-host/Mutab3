@@ -1,82 +1,13 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="text-xl font-semibold text-gray-800">
-            إنشاء تذكرة
-        </h2>
-    </x-slot>
-
-    <div dir="rtl" class="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
-        <form method="POST" action="{{ route('tickets.store') }}"
-              enctype="multipart/form-data"
-              class="space-y-5 rounded bg-white p-6 shadow">
-            @csrf
-
-            <div>
-                <label for="title" class="mb-1 block">العنوان</label>
-                <input id="title" name="title" value="{{ old('title') }}"
-                       required maxlength="255"
-                       class="w-full rounded border-gray-300">
-                @error('title') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-            </div>
-
-            <div>
-                <label for="description" class="mb-1 block">وصف المشكلة</label>
-                <textarea id="description" name="description" rows="6" required
-                          class="w-full rounded border-gray-300">{{ old('description') }}</textarea>
-                @error('description') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-            </div>
-
-            <div>
-                <label for="category_id" class="mb-1 block">التصنيف</label>
-                <select id="category_id" name="category_id" required
-                        class="w-full rounded border-gray-300">
-                    <option value="">اختر تصنيفًا</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->id }}"
-                            @selected((string) old('category_id') === (string) $category->id)>
-                            {{ $category->name }} — {{ $category->department->name }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('category_id') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-            </div>
-
-            <div>
-                <label for="priority" class="mb-1 block">الأولوية</label>
-                <select id="priority" name="priority" required
-                        class="w-full rounded border-gray-300">
-                    @foreach ($priorities as $priority)
-                        <option value="{{ $priority->value }}"
-                            @selected(old('priority', 'normal') === $priority->value)>
-                            {{ [
-                                'urgent' => 'عاجل',
-                                'normal' => 'عادي',
-                                'low' => 'منخفض',
-                            ][$priority->value] }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('priority') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-            </div>
-
-            <div>
-                <label for="attachments" class="mb-1 block">صور مرفقة (اختياري)</label>
-                <input id="attachments" name="attachments[]" type="file"
-                       accept="image/jpeg,image/png,image/webp" multiple
-                       class="w-full rounded border-gray-300">
-                <p class="mt-1 text-sm text-gray-500">حد أقصى 5MB للصورة.</p>
-                @error('attachments.*') <p class="mt-1 text-sm text-red-600">{{ $message }}</p> @enderror
-            </div>
-
-            <div class="flex gap-3">
-                <button class="rounded bg-blue-700 px-4 py-2 text-white">
-                    إنشاء التذكرة
-                </button>
-                <a href="{{ route('tickets.index') }}"
-                   class="rounded bg-gray-200 px-4 py-2">
-                    رجوع
-                </a>
-            </div>
+    <x-slot name="header"><h1 class="text-xl font-bold">تذكرة جديدة</h1><p class="mt-1 text-sm text-muted">التذكرة بتروح لقسم التصنيف اللي تختاره.</p></x-slot>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <form method="POST" action="{{ route('tickets.store') }}" enctype="multipart/form-data" class="space-y-5 rounded-2xl border border-line bg-white p-5 shadow-card sm:p-7">@csrf
+            <div><label for="title" class="mb-2 block text-sm font-semibold">عنوان المشكلة</label><input id="title" name="title" value="{{ old('title') }}" required maxlength="255" class="w-full rounded-xl border-line focus:border-brand focus:ring-brand">@error('title')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
+            <div class="grid gap-4 sm:grid-cols-2"><div><label for="category_id" class="mb-2 block text-sm font-semibold">التصنيف</label><select id="category_id" name="category_id" required class="w-full rounded-xl border-line focus:border-brand focus:ring-brand"><option value="">اختر التصنيف</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected((string)old('category_id', $selectedCategoryId)===(string)$category->id)>{{ $category->name }}</option>@endforeach</select>@error('category_id')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div><div><label for="priority" class="mb-2 block text-sm font-semibold">الأولوية</label><select id="priority" name="priority" required class="w-full rounded-xl border-line focus:border-brand focus:ring-brand">@foreach($priorities as $priority)<option value="{{ $priority->value }}" @selected(old('priority','normal')===$priority->value)>{{ ['urgent'=>'حرجة','normal'=>'عادية','low'=>'منخفضة'][$priority->value] }}</option>@endforeach</select>@error('priority')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div></div>
+            <div><label for="description" class="mb-2 block text-sm font-semibold">الوصف</label><textarea id="description" name="description" rows="7" required class="w-full rounded-xl border-line focus:border-brand focus:ring-brand">{{ old('description') }}</textarea>@error('description')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
+            <div><label for="attachments" class="mb-2 block text-sm font-semibold">صورة (اختياري)</label><input id="attachments" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp" multiple class="w-full rounded-xl border border-line p-3 text-sm">@error('attachments.*')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror<p class="mt-1 text-xs text-muted">حد أقصى 5MB للصورة.</p></div>
+            <div class="flex gap-3"><button class="rounded-xl bg-brand px-5 py-3 font-semibold text-white">إرسال الطلب</button><a href="{{ route('tickets.index') }}" class="rounded-xl border border-line px-5 py-3">إلغاء</a></div>
         </form>
+        <aside class="h-fit space-y-4 rounded-2xl border border-line bg-white p-5 shadow-card"><h2 class="font-bold">إيه اللي هيحصل بعد الإرسال؟</h2><ol class="space-y-4 text-sm text-muted"><li><span class="ml-2 rounded-full bg-brand-light px-2 py-1 text-brand-dark">1</span> التذكرة توصل لمشرف القسم</li><li><span class="ml-2 rounded-full bg-brand-light px-2 py-1 text-brand-dark">2</span> يعيّنها لفني مناسب</li><li><span class="ml-2 rounded-full bg-brand-light px-2 py-1 text-brand-dark">3</span> تتابع الحالة</li></ol><div class="rounded-xl bg-page p-4 text-sm text-muted">تقدر تعدّل تذكرتك طالما لسه ما اتعيّنتش لفني.</div></aside>
     </div>
 </x-app-layout>

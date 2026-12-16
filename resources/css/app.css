@@ -1,3 +1,29 @@
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+    --page: #f6f7f9;
+    --surface: #ffffff;
+    --brand-dark: #093a36;
+    --brand: #137368;
+    --ink: #18212f;
+    --muted: #748091;
+    --border: #e5e8eb;
+}
+
+@layer base {
+    html {
+        font-family: "IBM Plex Sans Arabic", Arial, sans-serif;
+    }
+
+    body {
+        background-color: var(--page);
+        color: var(--ink);
+    }
+}
