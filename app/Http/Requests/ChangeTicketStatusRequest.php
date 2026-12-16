@@ -30,6 +30,7 @@ class ChangeTicketStatusRequest extends FormRequest
     {
         return [
             'status' => ['required', new EnumRule(Status::class)],
+            'closing_note' => ['nullable', 'string', 'max:5000'],
         ];
     }
 }

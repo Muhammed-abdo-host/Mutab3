@@ -17,9 +17,12 @@ class TicketStatusService
         'closed' => [],
     ];
 
-    public function transition(Ticket $ticket, Status $targetStatus): Ticket
-    {
-        return DB::transaction(function () use ($ticket, $targetStatus) {
+    public function transition(
+        Ticket $ticket,
+        Status $targetStatus,
+        ?string $closingNote = null
+    ): Ticket {
+        return DB::transaction(function () use ($ticket, $targetStatus, $closingNote) {
             $lockedTicket = Ticket::query()
                 ->whereKey($ticket->getKey())
                 ->lockForUpdate()
@@ -52,6 +55,7 @@ class TicketStatusService
 
             if ($targetStatus === Status::Closed) {
                 $lockedTicket->closed_at = now();
+                $lockedTicket->closing_note = $closingNote;
             }
 
             $lockedTicket->save();

@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\Role;
 use App\Enums\Status;
+use App\Models\Category;
 use App\Models\Ticket;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -32,22 +32,30 @@ class DashboardController extends Controller
             Role::Management => $query->whereRaw('1 = 0'),
         };
 
-        $statusCounts = (clone $query)
-            ->select('status', DB::raw('COUNT(*) as total'))
-            ->groupBy('status')
-            ->pluck('total', 'status');
-
         $latestTickets = (clone $query)
             ->with(['requester', 'assignee', 'department'])
             ->latest()
+            ->orderByDesc('id')
             ->limit(10)
             ->get();
 
+        $statusCounts = collect(Status::cases())
+            ->mapWithKeys(fn (Status $status): array => [
+                $status->value => (clone $query)->where('status', $status->value)->count(),
+            ]);
+
         return view('dashboard', [
             'managementDashboard' => false,
-            'statusCounts' => $statusCounts,
             'latestTickets' => $latestTickets,
-            'statusCases' => Status::cases(),
+            'statusCounts' => $statusCounts,
+            'totalTickets' => (clone $query)->count(),
+            'unassignedTickets' => (clone $query)->whereNull('assignee_id')->count(),
+            'categories' => Category::query()
+                ->where('is_active', true)
+                ->whereHas('department', fn ($departmentQuery) => $departmentQuery->where('is_active', true))
+                ->orderBy('name')
+                ->limit(6)
+                ->get(),
         ]);
     }
 }

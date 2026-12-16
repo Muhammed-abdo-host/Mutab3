@@ -14,13 +14,19 @@ class AdminCategoryController extends Controller
     public function index(): View
     {
         $this->authorize('viewAny', Category::class);
+        $this->authorize('viewAny', Department::class);
 
         $categories = Category::query()
             ->with('department')
             ->orderBy('name')
-            ->paginate(15);
+            ->get();
 
-        return view('admin.categories.index', compact('categories'));
+        $departments = Department::query()
+            ->withCount('users')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.categories.index', compact('categories', 'departments'));
     }
 
     public function create(): View

@@ -9,6 +9,7 @@ use App\Models\Department;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AdminUserController extends Controller
@@ -67,7 +68,10 @@ class AdminUserController extends Controller
         $this->authorize('update', $user);
 
         $departments = Department::query()
-            ->where('is_active', true)
+            ->where(function ($query) use ($user): void {
+                $query->where('is_active', true)
+                    ->orWhereKey($user->department_id);
+            })
             ->orderBy('name')
             ->get();
 
@@ -83,6 +87,26 @@ class AdminUserController extends Controller
         User $user
     ): RedirectResponse {
         $data = $request->validated();
+
+        if (
+            $user->is_active
+            && $user->role === Role::Admin
+            && ($data['role'] !== Role::Admin->value || ! $data['is_active'])
+        ) {
+            $anotherActiveAdminExists = User::query()
+                ->where('role', Role::Admin->value)
+                ->where('is_active', true)
+                ->whereKeyNot($user->getKey())
+                ->exists();
+
+            if (! $anotherActiveAdminExists) {
+                throw ValidationException::withMessages([
+                    'is_active' => 'لازم يفضل فيه أدمن نشط واحد على الأقل.',
+                ]);
+            }
+        }
+
+        $wasActive = $user->is_active;
 
         $userData = Arr::only($data, [
             'name',
@@ -101,6 +125,10 @@ class AdminUserController extends Controller
             Department::findOrFail($data['department_id'])
         );
         $user->save();
+
+        if ($wasActive && ! $user->is_active) {
+            $user->tokens()->delete();
+        }
 
         return redirect()
             ->route('admin.users.index')

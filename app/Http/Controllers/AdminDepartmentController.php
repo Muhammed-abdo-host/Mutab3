@@ -11,16 +11,11 @@ use Illuminate\View\View;
 
 class AdminDepartmentController extends Controller
 {
-    public function index(): View
+    public function index(): RedirectResponse
     {
         $this->authorize('viewAny', Department::class);
 
-        $departments = Department::query()
-            ->withCount(['users', 'categories'])
-            ->orderBy('name')
-            ->paginate(15);
-
-        return view('admin.departments.index', compact('departments'));
+        return redirect()->route('admin.categories.index');
     }
 
     public function create(): View
@@ -39,7 +34,7 @@ class AdminDepartmentController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.departments.index')
+            ->route('admin.categories.index')
             ->with('success', 'تم إنشاء القسم.');
     }
 
@@ -68,7 +63,7 @@ class AdminDepartmentController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.departments.index')
+            ->route('admin.categories.index')
             ->with('success', 'تم تحديث القسم.');
     }
 }
